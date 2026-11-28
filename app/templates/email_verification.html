@@ -36,17 +36,20 @@
         document.getElementById('verify-form').onsubmit = async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value.trim();
-            const res = await fetch('/forgot-password/verify', {
+            const res = await fetch('/forgot-password/request', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({email})
             });
             const data = await res.json();
             if (res.ok) {
-                window.location.href = '/reset-password?email=' + encodeURIComponent(email);
+                const toast = document.getElementById('toast');
+                toast.textContent = 'Si cet email existe, un lien de réinitialisation a été envoyé.';
+                toast.classList.remove('hidden');
+                setTimeout(()=>{ window.location.href = '/login'; }, 3000);
             } else {
                 const toast = document.getElementById('toast');
-                toast.textContent = data.detail || 'Email invalide';
+                toast.textContent = data.detail || 'Erreur';
                 toast.classList.remove('hidden');
                 setTimeout(()=>toast.classList.add('hidden'), 4000);
             }

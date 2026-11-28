@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="/static/manifest.json">
+    <title>Vérification Email | Allo Doctor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl p-10 border border-slate-100 text-center">
+        <div id="icon" class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">✅</div>
+        <h1 id="title" class="text-3xl font-extrabold text-slate-900 mb-3">Vérification en cours...</h1>
+        <p id="message" class="text-slate-600 mb-8">Veuillez patienter</p>
+        <a href="/login" class="inline-block w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">Aller à la connexion</a>
+    </div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get('token');
+        const title = document.getElementById('title');
+        const message = document.getElementById('message');
+        const icon = document.getElementById('icon');
+        if (!token) {
+            title.textContent = 'Lien invalide';
+            message.textContent = 'Aucun token de vérification fourni.';
+            icon.textContent = '❌';
+            icon.className = 'w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl';
+        } else {
+            fetch('/api/verify-email?token=' + encodeURIComponent(token))
+                .then(r => r.json().then(d => ({ok:r.ok, d})))
+                .then(({ok,d}) => {
+                    if (ok) {
+                        title.textContent = 'Email vérifié !';
+                        message.textContent = d.message || 'Votre compte est maintenant activé. Vous pouvez vous connecter.';
+                    } else {
+                        title.textContent = 'Vérification échouée';
+                        message.textContent = d.detail || 'Erreur inconnue';
+                        icon.textContent = '❌';
+                        icon.className = 'w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl';
+                    }
+                })
+                .catch(() => {
+                    title.textContent = 'Erreur';
+                    message.textContent = 'Impossible de vérifier le lien.';
+                    icon.textContent = '❌';
+                    icon.className = 'w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl';
+                });
+        }
+    </script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
+      });
+    }
+    </script>
+</body>
+</html>

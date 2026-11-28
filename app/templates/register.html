@@ -153,8 +153,11 @@
                 if (res.ok) {
                     if (result.access_token) {
                         localStorage.setItem('token', result.access_token);
+                        window.location.href = '/register/success?role=' + encodeURIComponent(result.role);
+                    } else {
+                        alert('Inscription réussie ! Veuillez vérifier votre email pour activer votre compte.');
+                        window.location.href = '/login';
                     }
-                    window.location.href = '/register/success?role=' + encodeURIComponent(result.role);
                 } else {
                     alert('Erreur: ' + (result.detail || 'Erreur inconnue'));
                 }

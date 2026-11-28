@@ -46,3 +46,7 @@ async def forgot_password_page(request: Request):
 @router.get("/reset-password", response_class=HTMLResponse)
 async def reset_password_page(request: Request):
     return templates.TemplateResponse(request=request, name="password_reset.html")
+
+@router.get("/verify-email", response_class=HTMLResponse)
+async def verify_email_page(request: Request):
+    return templates.TemplateResponse(request=request, name="verify_email.html")

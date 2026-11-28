@@ -49,3 +49,37 @@ def appointment_reminder_template(patient_name: str, doctor_name: str, appointme
     </body>
     </html>
     """
+
+def verification_email_template(name: str, verification_link: str):
+    return f"""
+    <html>
+    <body style="font-family: Arial, sans-serif; color: #333;">
+        <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h2 style="color: #2563eb;">Vérifiez votre email - Allo Doctor</h2>
+            <p>Bonjour <strong>{name}</strong>,</p>
+            <p>Merci de vous être inscrit sur Allo Doctor. Veuillez vérifier votre adresse email en cliquant sur le lien ci-dessous :</p>
+            <p style="margin: 20px 0;"><a href="{verification_link}" style="background:#2563eb;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;">Vérifier mon email</a></p>
+            <p>Ce lien expire dans 24 heures.</p>
+            <p>Si vous n'avez pas créé de compte, ignorez cet email.</p>
+            <p>À bientôt,<br>L'équipe Allo Doctor</p>
+        </div>
+    </body>
+    </html>
+    """
+
+def password_reset_email_template(name: str, reset_link: str):
+    return f"""
+    <html>
+    <body style="font-family: Arial, sans-serif; color: #333;">
+        <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h2 style="color: #2563eb;">Réinitialisation de mot de passe - Allo Doctor</h2>
+            <p>Bonjour <strong>{name}</strong>,</p>
+            <p>Vous avez demandé la réinitialisation de votre mot de passe. Cliquez sur le lien ci-dessous pour choisir un nouveau mot de passe :</p>
+            <p style="margin: 20px 0;"><a href="{reset_link}" style="background:#2563eb;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;">Réinitialiser mon mot de passe</a></p>
+            <p>Ce lien expire dans 1 heure.</p>
+            <p>Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.</p>
+            <p>À bientôt,<br>L'équipe Allo Doctor</p>
+        </div>
+    </body>
+    </html>
+    """
