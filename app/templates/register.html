@@ -151,13 +151,9 @@
                 const result = await res.json();
 
                 if (res.ok) {
-                    if (result.access_token) {
-                        localStorage.setItem('token', result.access_token);
-                        window.location.href = '/register/success?role=' + encodeURIComponent(result.role);
-                    } else {
-                        alert('Inscription réussie ! Veuillez vérifier votre email pour activer votre compte.');
-                        window.location.href = '/login';
-                    }
+                    // Registration no longer issues a session: the account must
+                    // be activated from the verification email first.
+                    window.location.href = '/register/success';
                 } else {
                     alert('Erreur: ' + (result.detail || 'Erreur inconnue'));
                 }
