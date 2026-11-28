@@ -1,6 +1,7 @@
 from passlib.context import CryptContext
 from jose import JWTError, jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+import hashlib
 from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -78,6 +79,47 @@ async def get_current_user(request: Request, db: AsyncSession = Depends(get_db))
     if user is None:
         raise credentials_exception
     return user
+
+# ========== Email Verification Helpers ==========
+def token_fingerprint(token: str) -> str:
+    """
+    Short, non-reversible fingerprint of a verification token.
+    Used to remember "this exact link was already used" without storing
+    the raw token in a cookie.
+    """
+    return hashlib.sha256(token.encode()).hexdigest()
+
+def _utc_now_comparable_to(value: datetime) -> datetime:
+    """
+    Return a UTC 'now' that can be compared with `value`.
+    SQLite drops timezone info, so stored datetimes come back naive while
+    PostgreSQL returns them timezone-aware. This keeps both comparisons valid.
+    """
+    now_utc = datetime.now(timezone.utc)
+    return now_utc if value.tzinfo is not None else now_utc.replace(tzinfo=None)
+
+async def verify_email_token(db: AsyncSession, token: str) -> tuple[bool, str]:
+    """
+    Verify an account using its email verification token.
+    Returns (success, message). On success the account is flagged as verified
+    and the token is cleared so the link cannot be replayed.
+    """
+    if not token:
+        return False, "Aucun token de vérification fourni."
+
+    result = await db.execute(select(models.User).where(models.User.verification_token == token))
+    user = result.scalar_one_or_none()
+    if user is None:
+        return False, "Lien de vérification invalide ou déjà utilisé."
+
+    if user.verification_expires and user.verification_expires < _utc_now_comparable_to(user.verification_expires):
+        return False, "Ce lien de vérification a expiré. Veuillez vous réinscrire."
+
+    user.is_verified = True
+    user.verification_token = None
+    user.verification_expires = None
+    await db.commit()
+    return True, "Votre email a été vérifié avec succès. Vous pouvez maintenant vous connecter."
 
 # ========== Role-based dependencies ==========
 def require_admin(current_user: models.User = Depends(get_current_user)):

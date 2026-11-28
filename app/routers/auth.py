@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from app.database import get_db
 from app import models, schemas
-from app.auth_utils import hash_password, verify_password, create_access_token, get_current_user
+from app.auth_utils import hash_password, verify_password, create_access_token, get_current_user, verify_email_token
 from app.services.email_service import send_email, verification_email_template, password_reset_email_template
 
 router = APIRouter()
@@ -93,18 +93,11 @@ async def read_users_me(current_user: models.User = Depends(get_current_user)):
     }
 
 @router.get("/api/verify-email")
-async def verify_email_token(token: str, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(models.User).where(models.User.verification_token == token))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=400, detail="Invalid verification token")
-    if user.verification_expires and user.verification_expires < datetime.utcnow():
-        raise HTTPException(status_code=400, detail="Verification token expired")
-    user.is_verified = True
-    user.verification_token = None
-    user.verification_expires = None
-    await db.commit()
-    return {"message": "Email verified successfully. You can now login."}
+async def verify_email_token_endpoint(token: str, db: AsyncSession = Depends(get_db)):
+    success, message = await verify_email_token(db, token)
+    if not success:
+        raise HTTPException(status_code=400, detail=message)
+    return {"message": message}
 
 @router.post("/forgot-password/request")
 async def forgot_password_request(request: Request, payload: dict, db: AsyncSession = Depends(get_db)):
